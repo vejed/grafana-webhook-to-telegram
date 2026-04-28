@@ -1,0 +1,38 @@
+{{- /*gotype: github.com/vejed/grafana-webhook-to-telegram.GrafanaAlert*/ -}}
+{{ if eq .Status "firing" }}🚨 <b>ALARM</b>{{ else }}✅ <b>RESOLVED</b>{{ end }}
+
+{{- if (index .Labels "alertname") }}
+<b>{{ index .Labels "alertname" }}</b>
+{{- end }}
+
+<b>Time:</b> <code>{{ .StartsAt.Format "2006-01-02 15:04:05 MST" }}</code>
+
+{{ if .Annotations -}}
+<i>Annotations:</i>
+{{ range $key, $value := .Annotations -}}
+<b>- {{ $key }}:</b> {{ $value }}
+{{ end -}}
+{{ end }}
+
+{{ if .Labels -}}
+<i>Labels:</i>
+{{ range $key, $value := .Labels -}}
+{{ if and (ne $key "alertname") (ne $key "severity") -}}
+<b>- {{ $key }}:</b> <code>{{ $value }}</code>
+{{ end -}}
+{{ end -}}
+{{ end }}
+
+{{ if .Values -}}
+<i>Values:</i>
+{{ range $key, $value := .Values -}}
+- {{ $key }}: {{ printf "%.2f" $value }}
+{{ end -}}
+{{- end }}
+
+{{ if .GeneratorURL }}<a href="{{ .GeneratorURL }}">🔍 Source</a> {{ end -}}
+{{ if .SilenceURL }} | <a href="{{ .SilenceURL }}">🔕 Silence</a> {{ end -}}
+{{ if .DashboardURL }} | <a href="{{ .DashboardURL }}">📊 Dash</a> {{ end -}}
+{{ if .PanelURL }} | <a href="{{ .PanelURL }}">🖼️ Panel</a>{{ end }}
+
+#alert_fingerprint_{{ .Fingerprint }}
